@@ -1,0 +1,53 @@
+services:
+  - type: web
+    name: campusloop-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: SPRING_DATASOURCE_URL
+        sync: false # Set to jdbc:postgresql://<host>:<port>/<database> from Render Postgres
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: campusloop-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: campusloop-db
+          property: password
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: campusloop-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: S3_ENDPOINT
+        sync: false # https://<CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_BUCKET_NAME
+        value: campusloop
+      - key: S3_AUTO_CREATE_BUCKET
+        value: "false"
+      - key: S3_CONFIGURE_LIFECYCLE
+        value: "false"
+      - key: ALLOWED_MAIL_DOMAIN
+        value: "@tudublin.ie"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "http://localhost:*,http://127.0.0.1:*,https://*.rohovskyi.dev,https://*.pages.dev,null"
+
+  - type: keyvalue
+    name: campusloop-redis
+    ipAllowList: []
+
+databases:
+  - name: campusloop-db
+    databaseName: campusloop
+    user: campusloop

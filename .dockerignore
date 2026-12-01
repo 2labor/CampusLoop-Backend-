@@ -1,0 +1,12 @@
+.git
+.gitignore
+.idea
+.vscode
+.wrangler
+target
+cloudflare-edge
+docs
+*.md
+.env
+.env.*
+node_modules

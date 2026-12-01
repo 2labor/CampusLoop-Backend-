@@ -2,6 +2,7 @@ package com.example.project.campusloop.config
 
 import com.example.project.campusloop.security.JwtTokenFilter
 import jakarta.servlet.DispatcherType
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
@@ -19,7 +20,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
 @Configuration
 class SecurityConfig(
-    private val jwtTokenFilter: JwtTokenFilter
+    private val jwtTokenFilter: JwtTokenFilter,
+    @Value("\${campusloop.cors.allowed-origins:http://localhost:*,http://127.0.0.1:*,https://*.rohovskyi.dev,https://*.pages.dev,null}")
+    private val allowedOriginsCsv: String
 ) {
 
     @Bean
@@ -27,8 +30,13 @@ class SecurityConfig(
 
     @Bean
     fun corsConfigurationSource(): CorsConfigurationSource {
+        val patterns = allowedOriginsCsv.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .ifEmpty { listOf("http://localhost:*", "http://127.0.0.1:*", "null") }
+
         val config = CorsConfiguration().apply {
-            allowedOriginPatterns = listOf("http://localhost:*", "http://127.0.0.1:*", "null")
+            allowedOriginPatterns = patterns
             allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
             allowedHeaders = listOf("*")
             maxAge = 3600
@@ -51,6 +59,7 @@ class SecurityConfig(
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/error").permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers("/api/v1/health").permitAll()
                 .requestMatchers("/ws/**").permitAll()
                 .requestMatchers("/api/v1/auth/password/change-password").authenticated()
                 .requestMatchers("/api/v1/auth/**").permitAll()

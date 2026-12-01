@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS groups_table (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     description TEXT NOT NULL,
+    avatar_url TEXT,
     visibility TEXT NOT NULL DEFAULT 'PUBLIC',
     is_verified INTEGER NOT NULL DEFAULT 1,
     join_token TEXT UNIQUE NOT NULL,
@@ -37,6 +38,7 @@ CREATE TABLE IF NOT EXISTS group_members (
     group_id TEXT NOT NULL,
     user_id TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'MEMBER',
+    status TEXT NOT NULL DEFAULT 'ACTIVE',
     created_at TEXT NOT NULL,
     UNIQUE(group_id, user_id)
 );
@@ -69,10 +71,13 @@ CREATE TABLE IF NOT EXISTS events (
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,
     description TEXT NOT NULL,
-    category TEXT NOT NULL DEFAULT 'COFFEE',
+    category TEXT NOT NULL DEFAULT 'STUDY',
     visibility TEXT NOT NULL DEFAULT 'PUBLIC',
-    status TEXT NOT NULL DEFAULT 'OPEN',
+    event_type TEXT NOT NULL DEFAULT 'OPEN',
+    status TEXT NOT NULL DEFAULT 'UPCOMING',
     campus_zone TEXT NOT NULL DEFAULT 'Central Quad',
+    latitude REAL NOT NULL DEFAULT 53.3549,
+    longitude REAL NOT NULL DEFAULT -6.2797,
     start_time TEXT NOT NULL,
     end_time TEXT NOT NULL,
     max_participants INTEGER NOT NULL DEFAULT 8,
@@ -110,7 +115,8 @@ CREATE TABLE IF NOT EXISTS notifications (
     type TEXT NOT NULL DEFAULT 'SYSTEM',
     reference_id TEXT,
     is_read INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    updated_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS channels (
@@ -119,7 +125,11 @@ CREATE TABLE IF NOT EXISTS channels (
     type TEXT NOT NULL DEFAULT 'GROUP_TEXT',
     group_id TEXT,
     created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    last_message_id INTEGER,
+    last_message_content TEXT,
+    last_sender_id TEXT,
+    last_activity_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS channel_members (
@@ -129,6 +139,7 @@ CREATE TABLE IF NOT EXISTS channel_members (
     username TEXT NOT NULL,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
+    last_read_message_id INTEGER NOT NULL DEFAULT 0,
     UNIQUE(channel_id, user_id)
 );
 
@@ -193,6 +204,14 @@ CREATE TABLE IF NOT EXISTS shareable_tokens (
     max_uses INTEGER,
     uses_count INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS story_author_cursors (
+    viewer_id TEXT NOT NULL,
+    author_id TEXT NOT NULL,
+    last_viewed_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (viewer_id, author_id)
 );
 
 -- Seed initial data (Users, Groups, Posts, Comments, Events, Channels, Messages)

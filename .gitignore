@@ -35,7 +35,9 @@ build/
 ### Environment & Secrets ###
 .env
 .env.*
-src/main/resources/application.yml
+!.env.example
+src/main/resources/application-local.yml
+src/main/resources/application-local.properties
 src/main/resources/application.properties
 
 ### Non-Markdown Document Exports ###
