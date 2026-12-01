@@ -122,6 +122,13 @@ class PostServiceImpl (
         return repository.findAllByGroupOrderByCreatedAtDesc(group, pageable)
     }
 
+    override fun getUserGroupsFeed(
+        operatorId: UUID,
+        pageable: Pageable
+    ): Slice<Post> {
+        return repository.findFeedPostsByUserId(operatorId, pageable);
+    }
+
     private fun checkForMembership(group: Group, operatorId: UUID) {
         if (group.isPrivate && !memberService.isMemberActive(
                 group.id!!,
