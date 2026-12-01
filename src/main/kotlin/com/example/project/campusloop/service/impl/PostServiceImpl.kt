@@ -55,7 +55,7 @@ class PostServiceImpl (
         if (command.attachments.isNotEmpty()) {
            command.attachments.forEach { attComm ->
                val attachment = attachmentService.createAttachment(attComm)
-               post.attachments.add(attachment)
+               post.addAttachment(attachment)
            }
         }
 
@@ -120,6 +120,13 @@ class PostServiceImpl (
         checkForMembership(group, operatorId)
 
         return repository.findAllByGroupOrderByCreatedAtDesc(group, pageable)
+    }
+
+    override fun getUserGroupsFeed(
+        operatorId: UUID,
+        pageable: Pageable
+    ): Slice<Post> {
+        return repository.findFeedPostsByUserId(operatorId, pageable);
     }
 
     private fun checkForMembership(group: Group, operatorId: UUID) {

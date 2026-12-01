@@ -13,4 +13,5 @@ interface PostService {
     fun deletePost(operatorId: UUID, postId: UUID)
     fun getPost(operatorId: UUID, postId: UUID): Post
     fun getPosts(operatorId: UUID, groupId: UUID, pageable: Pageable): Slice<Post>
+    fun getUserGroupsFeed(operatorId: UUID, pageable: Pageable): Slice<Post>
 }

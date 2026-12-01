@@ -71,15 +71,33 @@ class MessageServiceImpl (
         if (command.attachments.isNotEmpty()) {
             command.attachments.forEach { attComm ->
                 val attachment = attachmentService.createAttachment(attComm)
-                message.attachments.add(attachment)
+                message.addAttachment(attachment)
             }
         }
 
         val saved = repository.save(message)
+        repository.flush()
+
+        val directMessageRecipients = if (channel.type == ChannelType.DIRECT) {
+            memberService.getMembersByChannelIds(listOf(channelId))
+                .mapNotNull { it.user.id }
+                .filterNot { it == authorId }
+        } else {
+            emptyList()
+        }
 
         dispatchService.notifyMessageCreated(
             channelId = channelId,
-            message = saved
+            message = saved,
+            recipientUserIds = directMessageRecipients
+        )
+
+        channelService.onNewMessage(
+            channelId = channelId,
+            messageId = saved.id!!,
+            senderId = authorId,
+            rawContent = saved.content,
+            createdAt = saved.createdAt,
         )
 
         return saved
@@ -144,10 +162,16 @@ class MessageServiceImpl (
         }
 
         repository.delete(message)
+        repository.flush()
 
         dispatchService.notifyMessageDeleted(
             channelId = message.channel.id!!,
             messageId = messageId
+        )
+
+        channelService.onMessageDelete(
+            channelId = message.channel.id!!,
+            deletedMessageId = messageId
         )
     }
 
@@ -173,7 +197,7 @@ class MessageServiceImpl (
     ): Message? {
         val lastMessage = repository.findFirstByChannelIdOrderByIdDesc(channelId)
 
-        if (lastMessage != null && memberService.isMember(lastMessage.channel, operatorId)) {
+        if (lastMessage != null && !memberService.isMember(lastMessage.channel, operatorId)) {
             throw IllegalArgumentException("You have to be member of a channel to get a message!")
         }
 

@@ -3,6 +3,7 @@ package com.example.project.campusloop.domain.mapper.impl
 import com.example.project.campusloop.domain.command.CreatePostCommand
 import com.example.project.campusloop.domain.command.EditPostCommand
 import com.example.project.campusloop.domain.dto.AuthorDto
+import com.example.project.campusloop.domain.dto.FeedPostResponse
 import com.example.project.campusloop.domain.dto.PostResponse
 import com.example.project.campusloop.domain.entity.Post
 import com.example.project.campusloop.domain.mapper.AttachmentMapper
@@ -44,6 +45,22 @@ class PostMapperImpl (
             title = request.title,
             content = request.content,
             isAnonymous = request.isAnonymous
+        )
+    }
+
+    override fun toFeedResponse(entity: Post): FeedPostResponse {
+        return FeedPostResponse(
+            id = entity.id!!,
+            title = entity.title,
+            content = entity.content,
+            attachmentResponse = attachmentMapper.toResponseList(entity.attachments),
+            groupName = entity.group.name,
+            groupId = entity.group.id!!,
+            isAnonymous = entity.isAnonymous,
+            authorId = if (entity.isAnonymous) null else entity.author.id,
+            authorName =  if (entity.isAnonymous) null else entity.author.username,
+            createdAt = entity.createdAt,
+            updatedAt = entity.updatedAt
         )
     }
 }

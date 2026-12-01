@@ -181,7 +181,7 @@ class FriendshipServiceImpl (
             .orElseThrow { IllegalArgumentException("No user with id $targetId") }
 
         val request = repository.findBetweenUsers(currentUser, targetUser)
-            .orElseGet(null)
+            .orElse(null)
 
         if (request != null) {
             if (request.status == FriendshipStatus.BLOCKED) {
@@ -202,6 +202,10 @@ class FriendshipServiceImpl (
 
     override fun isFriends(operatorId: UUID, targetId: UUID): Boolean {
         return operatorId == targetId || repository.existsAcceptedFriendship(operatorId, targetId)
+    }
+
+    override fun getAcceptedFriendIds(userId: UUID): Set<UUID> {
+        return repository.findAcceptedFriendIds(userId).toSet()
     }
 
     private fun findPendingRequest(currentId: UUID, requesterId: UUID): Friendship {
